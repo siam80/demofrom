@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Business Website + Business Details Form</title>
+<style>
+:root{
+  --ink:#14222b; --muted:#5b6b75; --paper:#f4f6f3; --card:#ffffff; --line:#d7ddd9;
+  --brand:#0f766e; --brand-dark:#0b5a54; --err:#b3261e; --err-bg:#fff6f5; --disabled:#bcd7f2;
+  --bg:#f4f6f3;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --ink:#e8efeb; --muted:#9db0a8; --paper:#0f1a1d; --card:#17262a; --line:#2b3d42; --brand:#3cc4b6; --brand-dark:#6fe0d4; --err:#ff8a80; --err-bg:#2a1a19; --disabled:#2f4a63; --bg:#0f1a1d;}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hind Siliguri","Noto Sans Bengali","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;line-height:1.6}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.nav{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
+.logo{font-weight:700;font-size:20px;text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo i{width:30px;height:30px;border-radius:8px;background:var(--brand);display:inline-block}
+.nav nav{display:flex;gap:18px;align-items:center;font-size:15px}
+.nav nav a{text-decoration:none;color:var(--muted)}
+.nav nav a:hover{color:var(--ink)}
+.btn{font:inherit;font-weight:600;border-radius:8px;padding:10px 18px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-dark)}
+.btn:disabled{background:var(--disabled);border-color:var(--disabled);color:#fff;cursor:not-allowed}
+
+.hero{padding:72px 0 56px}
+.hero h1{font-size:clamp(34px,6vw,60px);line-height:1.12;margin:0 0 16px;max-width:14em;letter-spacing:-.01em}
+.hero p{font-size:19px;color:var(--muted);max-width:34em;margin:0 0 28px}
+.hero .actions{display:flex;gap:12px;flex-wrap:wrap}
+
+section{padding:48px 0;border-top:1px solid var(--line)}
+section h2{font-size:28px;margin:0 0 8px}
+section .sub{color:var(--muted);margin:0 0 28px;max-width:40em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.item h3{margin:0 0 6px;font-size:18px}
+.item p{margin:0;color:var(--muted);font-size:15px}
+
+.contact{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
+@media(max-width:760px){.contact{grid-template-columns:1fr}.nav nav a.hide-sm{display:none}}
+dl.details{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+dl.details div{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+dl.details div:last-child{border-bottom:0}
+dt{width:120px;flex:none;color:var(--muted);font-size:14px}
+dd{margin:0;word-break:break-word}
+.empty{color:var(--muted)}
+footer{padding:28px 0 48px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+
+/* Modal */
+.overlay{position:fixed;inset:0;background:rgba(10,18,22,.55);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 12px;z-index:20}
+.overlay.open{display:flex}
+.modal{background:var(--card);width:100%;max-width:640px;border-radius:12px;padding:20px 20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.35);margin:auto}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.modal-head h3{margin:0;font-size:18px}
+.x{background:none;border:0;font-size:26px;line-height:1;cursor:pointer;color:var(--ink);padding:4px 8px;border-radius:6px}
+.field{margin-bottom:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:560px){.row{grid-template-columns:1fr;gap:0}}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.hint{font-size:13px;color:var(--muted);margin:-2px 0 6px;font-weight:400}
+.inp{position:relative}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:11px 40px 11px 12px;height:44px}
+select{appearance:auto;padding-right:12px}
+.err{display:none;color:var(--err);font-size:13px;margin-top:4px}
+.field.bad input,.field.bad select{border-color:var(--err);background:var(--err-bg)}
+.field.bad .err{display:block}
+.field.bad .inp::after{content:"\2298";position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--err);font-size:20px;pointer-events:none}
+.field.bad select{padding-right:12px}
+.field.bad .inp.sel::after{right:38px}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:8px;display:none;z-index:30}
+.toast.show{display:block}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap nav">
+    <a class="logo" href="#top"><i></i><span id="brandName">Your Business</span></a>
+    <nav>
+      <a class="hide-sm" href="#services">Services</a>
+      <a class="hide-sm" href="#about">About</a>
+      <a href="#contact">Contact</a>
+      <button class="btn primary" id="openForm">Edit business details</button>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <h1>Digital marketing that brings real customers.</h1>
+    <p>We help small businesses run ads, build pages and grow online. Tell us what you sell and we will set up everything for you.</p>
+    <div class="actions">
+      <a class="btn primary" href="#contact" style="text-decoration:none">Contact us</a>
+      <a class="btn" href="#services" style="text-decoration:none">See services</a>
+    </div>
+  </div>
+
+  <section id="services"><div class="wrap">
+    <h2>Services</h2>
+    <p class="sub">Simple packages. You pay for the work, not for extras you do not need.</p>
+    <div class="grid">
+      <div class="item"><h3>Facebook and Instagram ads</h3><p>Campaign setup, audience targeting and weekly reports.</p></div>
+      <div class="item"><h3>Business page setup</h3><p>Profile, cover, catalog and messaging replies configured.</p></div>
+      <div class="item"><h3>Website design</h3><p>Fast, mobile-friendly sites with a contact form.</p></div>
+      <div class="item"><h3>Video content</h3><p>Short vertical videos with captions for reels and shorts.</p></div>
+    </div>
+  </div></section>
+
+  <section id="about"><div class="wrap">
+    <h2>About us</h2>
+    <p class="sub">We are a small team that works with local shops, service providers and online sellers. Replace this text with your own story, years in business and the kind of customers you serve.</p>
+  </div></section>
+
+  <section id="contact"><div class="wrap contact">
+    <div>
+      <h2>Contact</h2>
+      <p class="sub">These details come from the business details form. Update them and this section changes.</p>
+      <button class="btn" id="openForm2">Edit business details</button>
+    </div>
+    <dl class="details" id="details"></dl>
+  </div></section>
+</main>
+
+<footer><div class="wrap">&copy; <span id="yr"></span> <span id="footName">Your Business</span>. All rights reserved.</div></footer>
+
+<!-- Form modal -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="mtitle">Edit business details</h3>
+      <button class="x" id="closeX" aria-label="Close">&times;</button>
+    </div>
+    <form id="bizForm" novalidate>
+      <div class="field" data-req data-msg="Please enter a legal business name.">
+        <label for="legal">Legal name of business</label>
+        <div class="inp"><input id="legal" name="legal" placeholder="Enter the business name as shown on official documents" autocomplete="organization"></div>
+        <div class="err">Please enter a legal business name.</div>
+      </div>
+
+      <div class="field" data-req data-msg="Please select a country from the dropdown menu.">
+        <label for="country">Country</label>
+        <div class="inp sel">
+          <select id="country" name="country" autocomplete="country-name">
+            <option value=""></option>
+            <option>Bangladesh</option><option>India</option><option>Pakistan</option><option>Nepal</option><option>Sri Lanka</option>
+            <option>United States</option><option>United Kingdom</option><option>Canada</option><option>Australia</option>
+            <option>United Arab Emirates</option><option>Saudi Arabia</option><option>Malaysia</option><option>Singapore</option>
+            <option>Germany</option><option>France</option><option>Other</option>
+          </select>
+        </div>
+        <div class="err">Please select a country from the dropdown menu.</div>
+      </div>
+
+      <div class="field" data-req data-msg="Please enter a valid street address.">
+        <label for="street1">Street address</label>
+        <div class="inp"><input id="street1" name="street1" autocomplete="address-line1"></div>
+        <div class="err">Please enter a valid street address.</div>
+      </div>
+
+      <div class="field">
+        <label for="street2">Street address 2</label>
+        <div class="inp"><input id="street2" name="street2" autocomplete="address-line2"></div>
+      </div>
+
+      <div class="row">
+        <div class="field" data-req data-msg="Please enter a valid city.">
+          <label for="city">City</label>
+          <div class="inp"><input id="city" name="city" autocomplete="address-level2"></div>
+          <div class="err">Please enter a valid city.</div>
+        </div>
+        <div class="field" data-req data-msg="Please enter a valid state, province or region.">
+          <label for="state">State/province/region</label>
+          <div class="inp"><input id="state" name="state" autocomplete="address-level1"></div>
+          <div class="err">Please enter a valid state, province or region.</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field" data-req data-msg="Please enter a valid postal code.">
+          <label for="zip">Zip/postal code</label>
+          <div class="inp"><input id="zip" name="zip" autocomplete="postal-code"></div>
+          <div class="err">Please enter a valid postal code.</div>
+        </div>
+        <div class="field" data-req data-type="phone" data-msg="Please enter a valid phone number.">
+          <label for="phone">Business phone number</label>
+          <div class="inp"><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
+          <div class="err">Please enter a valid phone number.</div>
+        </div>
+      </div>
+
+      <div class="field" data-req data-type="url" data-msg="Please enter a valid website URL for your business.">
+        <label for="website">Business website</label>
+        <div class="inp"><input id="website" name="website" type="url" inputmode="url" placeholder="https://" autocomplete="url"></div>
+        <div class="err">Please enter a valid website URL for your business.</div>
+      </div>
+
+      <div class="field">
+        <label for="tax">Tax ID (EIN)</label>
+        <div class="hint">Tax ID will be used to find potential matching business records.</div>
+        <div class="inp"><input id="tax" name="tax"></div>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn" id="cancel">Cancel</button>
+        <button type="submit" class="btn primary" id="save" disabled>Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast" role="status">Business details saved</div>
+
+<script>
+(function(){
+  var KEY='bizDetails';
+  var saved={};
+  try{ var raw=window.localStorage.getItem(KEY); if(raw) saved=JSON.parse(raw)||{}; }catch(e){}
+
+  var $=function(id){return document.getElementById(id)};
+  var overlay=$('overlay'), form=$('bizForm'), saveBtn=$('save');
+  var ids=['legal','country','street1','street2','city','state','zip','phone','website','tax'];
+  var labels={legal:'Business',country:'Country',street1:'Address',city:'City',state:'State',zip:'Postal code',phone:'Phone',website:'Website',tax:'Tax ID'};
+
+  $('yr').textContent=new Date().getFullYear();
+
+  function validValue(f){
+    var inp=f.querySelector('input,select'), v=inp.value.trim(), t=f.getAttribute('data-type');
+    if(!v) return false;
+    if(t==='phone') return /^[+()\d\s-]{7,20}$/.test(v) && (v.replace(/\D/g,'').length>=7);
+    if(t==='url'){ try{ var u=new URL(v); return /^https?:$/.test(u.protocol) && u.hostname.indexOf('.')>0; }catch(e){ return false; } }
+    return true;
+  }
+  function check(f,show){
+    var ok=validValue(f);
+    f.classList.toggle('bad', show && !ok);
+    return ok;
+  }
+  function allValid(show){
+    var ok=true;
+    form.querySelectorAll('.field[data-req]').forEach(function(f){ if(!check(f,show)) ok=false; });
+    return ok;
+  }
+  function refreshSave(){ saveBtn.disabled=!allValid(false); }
+
+  form.querySelectorAll('.field[data-req]').forEach(function(f){
+    var inp=f.querySelector('input,select');
+    inp.addEventListener('blur',function(){ check(f,true); refreshSave(); });
+    inp.addEventListener('input',function(){ if(f.classList.contains('bad')) check(f,true); refreshSave(); });
+    inp.addEventListener('change',function(){ check(f,true); refreshSave(); });
+  });
+
+  function fillForm(){
+    ids.forEach(function(id){ $(id).value=saved[id]||''; });
+    form.querySelectorAll('.field').forEach(function(f){f.classList.remove('bad')});
+    refreshSave();
+  }
+  function renderSite(){
+    var name=saved.legal||'Your Business';
+    $('brandName').textContent=name; $('footName').textContent=name;
+    document.title=name;
+    var dl=$('details'); dl.innerHTML='';
+    var has=false;
+    var addr=[saved.street1,saved.street2,saved.city,saved.state,saved.zip,saved.country].filter(Boolean).join(', ');
+    var rows=[['Business',saved.legal],['Address',addr],['Phone',saved.phone],['Website',saved.website],['Tax ID',saved.tax]];
+    rows.forEach(function(r){
+      if(!r[1]) return; has=true;
+      var d=document.createElement('div'), dt=document.createElement('dt'), dd=document.createElement('dd');
+      dt.textContent=r[0];
+      if(r[0]==='Website'){ var a=document.createElement('a'); a.href=r[1]; a.textContent=r[1]; a.target='_blank'; a.rel='noopener'; dd.appendChild(a); }
+      else if(r[0]==='Phone'){ var p=document.createElement('a'); p.href='tel:'+r[1].replace(/[^\d+]/g,''); p.textContent=r[1]; dd.appendChild(p); }
+      else dd.textContent=r[1];
+      d.appendChild(dt); d.appendChild(dd); dl.appendChild(d);
+    });
+    if(!has){ var e=document.createElement('div'); e.className='empty'; e.textContent='No details yet. Click "Edit business details" to add them.'; dl.appendChild(e); }
+  }
+
+  function openModal(){ fillForm(); overlay.classList.add('open'); document.body.style.overflow='hidden'; $('legal').focus(); }
+  function closeModal(){ overlay.classList.remove('open'); document.body.style.overflow=''; }
+  $('openForm').onclick=openModal; $('openForm2').onclick=openModal;
+  $('closeX').onclick=closeModal; $('cancel').onclick=closeModal;
+  overlay.addEventListener('mousedown',function(e){ if(e.target===overlay) closeModal(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape' && overlay.classList.contains('open')) closeModal(); });
+
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(!allValid(true)){ var bad=form.querySelector('.field.bad input, .field.bad select'); if(bad) bad.focus(); return; }
+    ids.forEach(function(id){ saved[id]=$(id).value.trim(); });
+    try{ window.localStorage.setItem(KEY,JSON.stringify(saved)); }catch(err){}
+    renderSite(); closeModal();
+    var t=$('toast'); t.classList.add('show'); setTimeout(function(){t.classList.remove('show')},2200);
+  });
+
+  renderSite();
+})();
+</script>
+</body>
+</html>
